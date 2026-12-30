@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libxml2-dev \
     && \
     mkdir -p /tmp/imagemagick-src && \
-    curl -fsSL "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${IM_VERSION}.tar.gz" -o /tmp/imagemagick.tar.gz && \
+    curl --retry 3 -fsSL "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${IM_VERSION}.tar.gz" -o /tmp/imagemagick.tar.gz && \
     echo "${IM_TARBALL_SHA256}  /tmp/imagemagick.tar.gz" | sha256sum -c - && \
     tar zx --strip-components 1 -C /tmp/imagemagick-src -f /tmp/imagemagick.tar.gz && \
     cd /tmp/imagemagick-src && \
@@ -58,6 +58,7 @@ RUN groupadd --system --gid 10001 imagemagick && \
     install -d -o imagemagick -g imagemagick /app
 
 COPY --from=builder /usr/local/ /usr/local/
+# ImageMagick 7.1.2-36 lists only named policies in magick -list policy.
 RUN set -eux; \
     policy_file=/usr/local/etc/ImageMagick-7/policy.xml; \
     tmp_file="$(mktemp)"; \
@@ -80,7 +81,7 @@ RUN set -eux; \
             print "  <policy domain=\"coder\" rights=\"none\" pattern=\"PS2\"/>"; \
             print "  <policy domain=\"coder\" rights=\"none\" pattern=\"PS3\"/>"; \
             print "  <policy domain=\"coder\" rights=\"none\" pattern=\"EPS\"/>"; \
-            print "  <policy domain=\"coder\" rights=\"none\" pattern=\"XPS\"/>"; \
+            print "  <policy domain=\"coder\" rights=\"none\" pattern=\"XPS\" name=\"deny-xps\"/>"; \
         } \
         { print } \
         END { \
@@ -110,7 +111,7 @@ RUN set -eux; \
         'domain="coder" rights="none" pattern="PS2"' \
         'domain="coder" rights="none" pattern="PS3"' \
         'domain="coder" rights="none" pattern="EPS"' \
-        'domain="coder" rights="none" pattern="XPS"'; \
+        'domain="coder" rights="none" pattern="XPS" name="deny-xps"'; \
     do \
         grep -Fq "$required_policy" "$tmp_file" || { \
             printf 'Missing required ImageMagick policy: %s\n' "$required_policy" >&2; \

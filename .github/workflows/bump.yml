@@ -77,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           URL="https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${IM_VERSION}.tar.gz"
-          curl -fsSL "$URL" -o /tmp/imagemagick.tar.gz
+          curl --retry 3 -fsSL "$URL" -o /tmp/imagemagick.tar.gz
           IM_TARBALL_SHA256=$(sha256sum /tmp/imagemagick.tar.gz | awk '{print $1}')
           echo "IM_TARBALL_SHA256=${IM_TARBALL_SHA256}" | tee /dev/stderr >> "$GITHUB_ENV"
       -
