@@ -2,8 +2,8 @@
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS builder
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG IM_VERSION=7.1.2-36
-ARG IM_TARBALL_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
+ARG IM_VERSION=7.1.2-37
+ARG IM_TARBALL_SHA256=197726f9d5834a74efcf31846edcada92ff9a939045916c1a2b267d5830fadb0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
